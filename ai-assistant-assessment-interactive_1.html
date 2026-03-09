@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Assistant Security Assessment | Permiso Security</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    line-height: 1.6;
+    color: #1a1a2e;
+    background-color: #f8f9fa;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  /* === HEADER === */
+  .header {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: white;
+    padding: 60px 40px;
+    margin: -40px -20px 40px -20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 100px;
+    padding: 5px 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  h1 {
+    font-size: 2.4rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+    position: relative;
+    z-index: 1;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .subtitle {
+    font-size: 1.15rem;
+    opacity: 0.95;
+    position: relative;
+    z-index: 1;
+    max-width: 750px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* === PAGE CARD === */
+  .page {
+    background: white;
+    border-radius: 12px;
+    padding: 40px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+
+  h2 {
+    font-size: 1.8rem;
+    color: #1a1a2e;
+    margin-bottom: 20px;
+    font-weight: 700;
+  }
+
+  p { margin-bottom: 12px; }
+
+  .section-label {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #4338ca;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 3px 12px;
+    border-radius: 4px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  /* === PROGRESS BAR === */
+  .progress-bar-container {
+    margin-bottom: 32px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 8px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* === QUESTION CARDS === */
+  .question-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 28px;
+    margin-bottom: 20px;
+    transition: border-color 0.3s;
+  }
+
+  .question-card.answered {
+    border-color: #c7d2fe;
+    background: #fafafe;
+  }
+
+  .question-card.answered .question-number {
+    background: #10b981;
+  }
+
+  .question-number {
+    display: inline-block;
+    background: #6366f1;
+    color: white;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+    transition: background 0.3s;
+  }
+
+  .question-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.45;
+    margin-bottom: 12px;
+    color: #1a1a2e;
+  }
+
+  .question-context {
+    color: #475569;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+
+  /* === ANSWER OPTIONS === */
+  .answer-options {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .answer-btn {
+    padding: 10px 24px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: white;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .answer-btn:hover {
+    border-color: #c7d2fe;
+    background: #f5f3ff;
+    color: #4338ca;
+  }
+
+  .answer-btn.selected-yes {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #166534;
+    font-weight: 600;
+  }
+
+  .answer-btn.selected-no {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+    font-weight: 600;
+  }
+
+  .answer-btn.selected-partial {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+    font-weight: 600;
+  }
+
+  /* === EMAIL GATE === */
+  .email-gate {
+    display: none;
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  .email-gate.visible {
+    display: block;
+  }
+
+  .email-gate p {
+    color: #475569;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+  }
+
+  .email-form {
+    display: flex;
+    gap: 12px;
+    max-width: 480px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .email-input {
+    flex: 1;
+    min-width: 240px;
+    padding: 12px 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .email-input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+  }
+
+  .email-submit {
+    padding: 12px 28px;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .email-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(99,102,241,0.3);
+  }
+
+  .email-error {
+    color: #dc2626;
+    font-size: 0.85rem;
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* === RESULTS === */
+  .results-section {
+    display: none;
+  }
+
+  .results-section.visible {
+    display: block;
+  }
+
+  .result-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 28px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 24px;
+  }
+
+  .result-card.critical {
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+
+  .result-card.moderate {
+    background: #fffbeb;
+    border-color: #fde68a;
+  }
+
+  .result-card.good {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+  }
+
+  .result-score {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .result-card.critical .result-score {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  .result-card.moderate .result-score {
+    background: #fef3c7;
+    color: #d97706;
+  }
+
+  .result-card.good .result-score {
+    background: #dcfce7;
+    color: #16a34a;
+  }
+
+  .result-content h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    margin-top: 0;
+    color: #1a1a2e;
+  }
+
+  .result-content p {
+    font-size: 0.95rem;
+    color: #475569;
+    line-height: 1.65;
+    margin-bottom: 0;
+  }
+
+  .recommendations {
+    margin-top: 28px;
+  }
+
+  .recommendations h4 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: #1a1a2e;
+  }
+
+  .rec-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+
+  .rec-item .rec-priority {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .rec-item.high .rec-priority {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .rec-item.medium .rec-priority {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .rec-item .rec-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1a1a2e;
+    margin-bottom: 6px;
+  }
+
+  .rec-item .rec-detail {
+    font-size: 0.88rem;
+    color: #475569;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .rec-good {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 20px;
+    font-size: 0.93rem;
+    color: #166534;
+    line-height: 1.6;
+  }
+
+  /* === CTA BOX === */
+  .cta-box {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: white;
+    padding: 36px;
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .cta-box h3 {
+    color: white;
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 1.4rem;
+  }
+
+  .cta-box p {
+    opacity: 0.92;
+    font-size: 0.95rem;
+    max-width: 560px;
+    margin: 0 auto 24px auto;
+    line-height: 1.65;
+  }
+
+  .cta-buttons {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-white {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: white;
+    color: #4338ca;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn-white:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.35);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .btn-outline:hover {
+    border-color: rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.08);
+  }
+
+  /* === FOOTER === */
+  .footer {
+    text-align: center;
+    padding: 30px;
+    color: #6b7280;
+    font-size: 0.9rem;
+  }
+
+  .footer strong { color: #4f46e5; }
+  .footer a { color: #4f46e5; text-decoration: none; }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 640px) {
+    .header { padding: 40px 20px; }
+    h1 { font-size: 1.8rem; }
+    .page { padding: 24px; }
+    .question-card { padding: 20px; }
+    .answer-options { flex-direction: column; }
+    .answer-btn { text-align: center; }
+    .cta-buttons { flex-direction: column; align-items: center; }
+    .email-form { flex-direction: column; }
+    .email-input { min-width: unset; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge">P0 Labs Research &bull; Interactive Assessment</div>
+    <h1>Is Your Organization Ready for AI Assistant Attacks?</h1>
+    <p class="subtitle">Answer five questions based on Permiso P0 Labs research to assess your organization's exposure to model-mediated phishing and AI assistant manipulation.</p>
+  </div>
+
+  <!-- ASSESSMENT -->
+  <div class="page" id="assessment-page">
+    <div class="section-label">Assessment</div>
+    <h2>Evaluate Your AI Assistant Security Posture</h2>
+    <p style="color: #475569; margin-bottom: 28px;">For each question, select the answer that best reflects your organization's current state. Be honest. The value of this assessment is in identifying gaps, not in scoring well.</p>
+
+    <div class="progress-bar-container">
+      <div class="progress-label">
+        <span>Progress</span>
+        <span id="progress-text">0 of 5 answered</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Q1 -->
+    <div class="question-card" id="q1">
+      <span class="question-number">Question 01</span>
+      <div class="question-text">Do you know which AI assistant surfaces your employees are using to process email, and whether those surfaces have different security postures?</div>
+      <div class="question-context">Outlook's inline summarize button, the Copilot side pane, and Teams Copilot all handle injected content differently. Some flag it, some ignore it, some follow attacker instructions.</div>
+      <div class="answer-options">
+        <button class="answer-btn" onclick="answer(1, 'yes', this)">Yes, we have audited this</button>
+        <button class="answer-btn" onclick="answer(1, 'partial', this)">Partially aware</button>
+        <button class="answer-btn" onclick="answer(1, 'no', this)">No visibility into this</button>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question-card" id="q2">
+      <span class="question-number">Question 02</span>
+      <div class="question-text">If an AI assistant generated a phishing link inside its summary UI, would your security stack detect it before a user clicked?</div>
+      <div class="question-context">Model-mediated phishing generates the malicious link inside the assistant's output, not in the raw email body. Traditional email scanning does not examine this surface.</div>
+      <div class="answer-options">
+        <button class="answer-btn" onclick="answer(2, 'yes', this)">Yes, we detect this</button>
+        <button class="answer-btn" onclick="answer(2, 'partial', this)">Not sure</button>
+        <button class="answer-btn" onclick="answer(2, 'no', this)">No, we do not</button>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question-card" id="q3">
+      <span class="question-number">Question 03</span>
+      <div class="question-text">Have you scoped what data your AI assistants can retrieve from other applications (Teams, OneDrive, SharePoint) during email summarization?</div>
+      <div class="question-context">Attacker instructions inside an email can steer the assistant to retrieve internal collaboration context and embed it into attacker-supplied links. This turns phishing into data exfiltration.</div>
+      <div class="answer-options">
+        <button class="answer-btn" onclick="answer(3, 'yes', this)">Yes, retrieval is scoped</button>
+        <button class="answer-btn" onclick="answer(3, 'partial', this)">Partially scoped</button>
+        <button class="answer-btn" onclick="answer(3, 'no', this)">No, not scoped</button>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question-card" id="q4">
+      <span class="question-number">Question 04</span>
+      <div class="question-text">Have your employees been trained to treat AI assistant output as potentially attacker-influenced?</div>
+      <div class="question-context">Users trust assistant-generated summaries more than raw email content. This trust transfer is the core mechanism that makes model-mediated phishing effective.</div>
+      <div class="answer-options">
+        <button class="answer-btn" onclick="answer(4, 'yes', this)">Yes, training covers this</button>
+        <button class="answer-btn" onclick="answer(4, 'partial', this)">General phishing training only</button>
+        <button class="answer-btn" onclick="answer(4, 'no', this)">No AI-specific training</button>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="question-card" id="q5">
+      <span class="question-number">Question 05</span>
+      <div class="question-text">Do you have runtime visibility into what your AI assistants are doing: what instructions they follow, what data they retrieve, and what actions they take?</div>
+      <div class="question-context">You cannot detect prompt injection if you cannot see the prompts. You cannot detect unauthorized retrieval if you cannot see the retrieval. Runtime visibility is a security requirement.</div>
+      <div class="answer-options">
+        <button class="answer-btn" onclick="answer(5, 'yes', this)">Yes, we monitor this</button>
+        <button class="answer-btn" onclick="answer(5, 'partial', this)">Limited visibility</button>
+        <button class="answer-btn" onclick="answer(5, 'no', this)">No runtime visibility</button>
+      </div>
+    </div>
+
+    <!-- EMAIL GATE -->
+    <div class="email-gate" id="email-gate">
+      <h2 style="font-size: 1.4rem; margin-bottom: 8px;">Your Assessment Is Complete</h2>
+      <p>Enter your email to view your AI Assistant Security Readiness results.</p>
+      <div class="email-form">
+        <input type="email" class="email-input" id="email-input" placeholder="you@company.com">
+        <button class="email-submit" onclick="submitEmail()">View My Results</button>
+      </div>
+      <p class="email-error" id="email-error">Please enter a valid business email address.</p>
+    </div>
+  </div>
+
+  <!-- RESULTS (hidden until email submitted) -->
+  <div class="results-section" id="results-section">
+    <div class="page">
+      <div class="section-label">Your Results</div>
+      <h2>AI Assistant Security Readiness</h2>
+
+      <div id="result-card-container"></div>
+
+      <div class="recommendations" id="recommendations"></div>
+    </div>
+
+    <!-- CTA -->
+    <div class="page" style="padding: 0; overflow: hidden;">
+      <div class="cta-box">
+        <h3>See How Permiso Detects AI Security Threats</h3>
+        <p>Permiso provides runtime visibility into AI agent and assistant behavior across your environment, including what they access, what instructions they follow, and what actions they take.</p>
+        <div class="cta-buttons">
+          <a href="https://permiso.io/ai-security" class="btn-white">Explore AI Security &rarr;</a>
+          <a href="https://permiso.io/blog" class="btn-outline">Read the Full Research</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p>&copy; 2026 <strong>Permiso Security</strong> &nbsp;|&nbsp; <a href="https://permiso.io">permiso.io</a> &nbsp;|&nbsp; <a href="https://permiso.io/p0-labs">P0 Labs</a></p>
+</div>
+
+<script>
+const answers = {};
+const questionLabels = {
+  1: "AI assistant surface audit",
+  2: "Phishing detection in assistant UI",
+  3: "Cross-app retrieval scoping",
+  4: "Employee training on AI-assisted phishing",
+  5: "Runtime visibility into AI assistant behavior"
+};
+
+function answer(qNum, value, btn) {
+  // Clear previous selection for this question
+  const card = document.getElementById('q' + qNum);
+  card.querySelectorAll('.answer-btn').forEach(b => {
+    b.classList.remove('selected-yes', 'selected-no', 'selected-partial');
+  });
+
+  // Set new selection
+  btn.classList.add('selected-' + value);
+  card.classList.add('answered');
+  answers[qNum] = value;
+
+  // Update progress
+  const count = Object.keys(answers).length;
+  document.getElementById('progress-text').textContent = count + ' of 5 answered';
+  document.getElementById('progress-fill').style.width = (count * 20) + '%';
+
+  // Show email gate when all answered
+  if (count === 5) {
+    const gate = document.getElementById('email-gate');
+    gate.classList.add('visible');
+    setTimeout(() => {
+      gate.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 300);
+  }
+}
+
+function submitEmail() {
+  const email = document.getElementById('email-input').value.trim();
+  const errorEl = document.getElementById('email-error');
+
+  // Basic validation
+  if (!email || !email.includes('@') || !email.includes('.')) {
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  errorEl.style.display = 'none';
+
+  // Calculate score
+  let score = 0;
+  Object.values(answers).forEach(v => {
+    if (v === 'yes') score += 2;
+    if (v === 'partial') score += 1;
+  });
+
+  // Determine result level
+  let level, title, message;
+  if (score <= 3) {
+    level = 'critical';
+    title = 'Significant Exposure';
+    message = 'Your AI assistants are operating without adequate security guardrails. The attack patterns discovered by Permiso P0 Labs, including model-mediated phishing and cross-app data exfiltration, would likely succeed in your environment. An immediate audit of AI assistant deployment, permissions, and retrieval scope is strongly recommended.';
+  } else if (score <= 7) {
+    level = 'moderate';
+    title = 'Partial Coverage, Gaps Remain';
+    message = 'You have some controls in place, but critical blind spots exist. Based on your responses, the highest-risk gaps are likely in cross-application retrieval scoping or runtime visibility into assistant behavior. Targeted action on the areas where you answered "No" or "Partially" will close the most dangerous exposure points.';
+  } else {
+    level = 'good';
+    title = 'Strong Posture';
+    message = 'Your organization is ahead of most in securing AI assistant workflows. Continue monitoring for new attack techniques. The threat landscape around AI assistants is evolving rapidly, and the patterns described in this research represent just the beginning of model-mediated attacks.';
+  }
+
+  // Render result card
+  const container = document.getElementById('result-card-container');
+  container.innerHTML = `
+    <div class="result-card ${level}">
+      <div class="result-score">${score}/10</div>
+      <div class="result-content">
+        <h3>${title}</h3>
+        <p>${message}</p>
+      </div>
+    </div>
+  `;
+
+  // Render personalized recommendations
+  const recs = document.getElementById('recommendations');
+  const recommendations = {
+    1: {
+      title: "Audit your AI assistant surfaces",
+      no: "Inventory every AI assistant surface active in your environment: email summarization, side panels, chat interfaces, and any integrations with collaboration tools. Document which surfaces are available to employees and test how each handles untrusted content. Different surfaces have different safety postures, and you need to know which ones are exposed.",
+      partial: "You have some awareness, but complete the audit. Test each active surface with representative scenarios to understand how they handle embedded instructions in email content. Ensure your security team has a current map of which surfaces are enabled and for which user groups."
+    },
+    2: {
+      title: "Extend detection to AI-generated output",
+      no: "Your detection pipeline likely inspects inbound email content but not what the AI assistant generates from it. Evaluate whether your security stack can monitor assistant output surfaces for malicious links, credential harvesting patterns, or attacker-shaped calls-to-action that are generated at summarization time rather than delivered in the email.",
+      partial: "Close the gap between what you scan and what your users actually see. Ensure that links and calls-to-action generated by AI assistants receive the same scrutiny as links embedded directly in email content."
+    },
+    3: {
+      title: "Scope and restrict AI assistant retrieval permissions",
+      no: "Determine what data your AI assistants can access across your collaboration environment: messaging platforms, file storage, shared documents, and internal repositories. Apply least-privilege principles to retrieval scope. If your assistant can reach sensitive internal context during email summarization, an attacker's injected instructions can potentially steer that retrieval.",
+      partial: "Tighten the boundaries. Review whether retrieval scope matches what is actually needed for summarization workflows and restrict access to sensitive repositories, internal communications, and documents that should not be reachable from an email summarization context."
+    },
+    4: {
+      title: "Update security awareness training to cover AI-assisted workflows",
+      no: "Your employees are currently trained to distrust suspicious emails but not to question AI assistant output. Add AI-specific modules to your security awareness program that address trust transfer: the tendency to treat assistant-generated content as system-verified. Employees should know that AI summaries can contain attacker-influenced content.",
+      partial: "Your general phishing training is a start, but it does not cover the specific trust dynamic that makes model-mediated phishing effective. Supplement with scenarios that show how attacker content can appear inside trusted AI summary interfaces."
+    },
+    5: {
+      title: "Establish runtime monitoring for AI assistant behavior",
+      no: "This is the foundational gap. Without visibility into what your AI assistants are processing, retrieving, and outputting, you cannot detect prompt injection, unauthorized data retrieval, or model-mediated phishing. Evaluate solutions that provide runtime telemetry on AI assistant and agent activity across your environment.",
+      partial: "Expand your coverage. Partial visibility creates blind spots that attackers can exploit. Ensure you can monitor the full lifecycle: what instructions the assistant receives, what data it retrieves, and what output it generates."
+    }
+  };
+
+  // Collect recommendations for gaps only
+  let gaps = [];
+  for (let i = 1; i <= 5; i++) {
+    if (answers[i] === 'no' || answers[i] === 'partial') {
+      gaps.push({
+        num: i,
+        title: recommendations[i].title,
+        detail: recommendations[i][answers[i]],
+        priority: answers[i] === 'no' ? 'high' : 'medium'
+      });
+    }
+  }
+
+  let recsHTML = '';
+  if (gaps.length === 0) {
+    recsHTML = `
+      <h4>Recommendations</h4>
+      <div class="rec-good">
+        <strong>No critical gaps identified.</strong> Your organization has strong coverage across the five key areas of AI assistant security. Maintain your posture by re-evaluating quarterly as new assistant capabilities and attack techniques emerge. The model-mediated phishing patterns in this research are early indicators of a broader class of AI-assisted attacks that will continue to evolve.
+      </div>
+    `;
+  } else {
+    recsHTML = `<h4>Recommended Actions Based on Your Gaps</h4>`;
+    gaps.forEach(g => {
+      const priorityLabel = g.priority === 'high' ? 'High Priority' : 'Address Soon';
+      recsHTML += `
+        <div class="rec-item ${g.priority}">
+          <span class="rec-priority">${priorityLabel}</span>
+          <div class="rec-title">${g.title}</div>
+          <p class="rec-detail">${g.detail}</p>
+        </div>
+      `;
+    });
+  }
+  recs.innerHTML = recsHTML;
+
+  // Show results, hide gate
+  document.getElementById('results-section').classList.add('visible');
+  setTimeout(() => {
+    document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 200);
+}
+</script>
+
+</body>
+</html>
